@@ -29,4 +29,11 @@ if len(LINE) < 1 or len(LINE) > 140 or not LINE.strip():
 
 out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
 out_dir.mkdir(parents=True, exist_ok=True)
-(out_dir / "entry.txt").write_bytes(LINE.encode("utf-8"))
+target = out_dir / "entry.txt"
+target.write_bytes(LINE.encode("utf-8"))
+
+# Verify the round-trip: the gated file must hold exactly LINE, no
+# trailing newline, no encoding surprise. Fail loudly rather than hand
+# the judge a file that differs from the line that won the head-to-head.
+if target.read_bytes() != LINE.encode("utf-8"):
+    raise SystemExit("entry.txt round-trip mismatch")
